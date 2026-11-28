@@ -1,0 +1,11 @@
+{
+  "name": "veloatlas",
+  "private": true,
+  "packageManager": "pnpm@10.6.3",
+  "scripts": {
+    "dev": "pnpm --filter @veloatlas/web dev",
+    "build": "pnpm --filter @veloatlas/web build",
+    "lint": "pnpm --filter @veloatlas/web lint",
+    "typecheck": "pnpm --filter @veloatlas/web typecheck"
+  }
+}
