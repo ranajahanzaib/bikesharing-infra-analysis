@@ -1,10 +1,13 @@
-Fixes #<issue_number_goes_here>
+<!-- Link related issues when applicable. -->
 
-> It's a good idea to open an issue first for discussion.
+## Summary
 
-**Description**
-A brief summary of what this PR does and why.
+Describe the change and its user-facing effect.
 
-- [ ] Tests pass
-- [ ] README updated if needed
-- [ ] No breaking changes (or described below)
+## Verification
+
+List the checks run and their results.
+
+## Research and data impact
+
+Describe any effect on data provenance, synthetic/observed labeling, metric interpretation, or scientific limitations. Write “None” when not applicable.

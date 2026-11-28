@@ -1,26 +1,26 @@
 ---
 name: Bug report
 about: Create a report to help us improve
-title: ''
+title: ""
 labels: bug
-assignees: ''
+assignees: ""
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**Describe the problem**
+What happened, and what did you expect instead?
 
 **To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. See error
+Steps to reproduce:
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+1. Run `make demo`.
+2. Describe the action and input.
+3. Include the observed result.
 
 **Environment**
-- OS: [e.g. macOS 26.4.1, Windows 11, Ubuntu 24.04.4]
-- Version: [e.g. 1.0.0]
+
+- Operating system:
+- Go version (`go version`):
+- Python version, if relevant:
 
 **Additional context**
-Add any other context or screenshots here.
+Add relevant logs or screenshots. Do not attach credentials or private trip data.
