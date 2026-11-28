@@ -1,0 +1,17 @@
+{
+  "source_snapshot": "synthetic-demo-network-v1",
+  "analysis_version": "1.0",
+  "nodes": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-04",
+    "D-05"
+  ],
+  "edges": [
+    ["D-01", "D-02"],
+    ["D-02", "D-03"],
+    ["D-03", "D-05"],
+    ["D-01", "D-03"]
+  ]
+}
