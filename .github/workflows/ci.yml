@@ -1,4 +1,4 @@
-name: CI
+name: Checks
 
 on:
   push:
@@ -6,28 +6,62 @@ on:
   pull_request:
     branches: [main]
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgres://veloatlas:ci-only-password@localhost:5432/veloatlas?sslmode=disable
+    services:
+      database:
+        image: kartoza/postgis:18-3.7@sha256:5dc2a3879045cbf833427200fb880bdbfa59fecd68861f76f2b45ff4f9beeb24
+        env:
+          POSTGRES_USER: veloatlas
+          POSTGRES_PASS: ci-only-password
+          POSTGRES_DBNAME: veloatlas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veloatlas -d veloatlas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-go@v5
         with:
-          node-version: 20
-
-      # Uncomment and adjust the steps below to match your project's setup
-
-      # - name: Install dependencies
-      #   run: npm ci
-
-      # - name: Lint
-      #   run: npm run lint
-
-      # - name: Run tests
-      #   run: npm test
-
-      # - name: Build
-      #   run: npm run build
+          go-version-file: go.mod
+          cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.3
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: go run ./cmd/migrate
+      - run: go run ./cmd/migrate
+      - run: go test ./...
+      - run: uv sync --locked
+      - run: uv run --locked python -m unittest discover -s pipelines/acquisition -p 'test_*.py'
+      - run: uv run --locked python -m unittest discover -s pipelines/infrastructure -p 'test_*.py'
+      - run: cargo test --locked --manifest-path engines/trip-processor/Cargo.toml
+      - run: cargo test --locked --manifest-path engines/network-analyzer/Cargo.toml
+      - run: go vet ./...
+      - run: test -z "$(gofmt -l services/api/*.go cmd/migrate/*.go database/migrations/*.go)"
+      - run: cargo fmt --all --check --manifest-path engines/trip-processor/Cargo.toml
+      - run: cargo fmt --all --check --manifest-path engines/network-analyzer/Cargo.toml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @veloatlas/web lint
+      - run: pnpm --filter @veloatlas/web typecheck
+      - run: pnpm --filter @veloatlas/web build
+      - run: pnpm --filter @veloatlas/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @veloatlas/web test:e2e
+      - run: go build ./...
