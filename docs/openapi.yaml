@@ -1,0 +1,287 @@
+openapi: 3.1.0
+info:
+  title: VeloAtlas Demonstration API
+  version: 0.1.0
+  description: >-
+    The current API serves only a deterministic synthetic fixture. This
+    contract is not evidence of observed BIXI or OpenStreetMap data.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          description: Process is responding; this does not indicate database readiness.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, mode]
+                properties:
+                  status: { const: ok }
+                  service: { const: veloatlas-api }
+                  mode: { const: synthetic_demo }
+  /api/v1/ready:
+    get:
+      operationId: getReadiness
+      responses:
+        "200":
+          description: Demo process is ready; a configured database connection also responds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, mode, database]
+                properties:
+                  status: { const: ok }
+                  service: { const: veloatlas-api }
+                  mode: { const: synthetic_demo }
+                  database: { type: string, enum: [not_configured, ready] }
+        "503":
+          description: Configured database connection is unavailable.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /api/v1/datasets:
+    get:
+      operationId: listDatasets
+      responses:
+        "200":
+          description: Explicit synthetic fixture manifest; no observed data are loaded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [datasets, warnings]
+                properties:
+                  datasets:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, kind, observed, record_count]
+                      properties:
+                        id: { type: string }
+                        kind: { const: synthetic_demo }
+                        observed: { const: false }
+                        record_count: { type: integer, minimum: 0 }
+                        effective_date: { type: [string, "null"], format: date }
+                        coverage_start: { type: [string, "null"], format: date }
+                        coverage_end: { type: [string, "null"], format: date }
+                  warnings: { type: array, items: { type: string } }
+  /api/v1/coverage:
+    get:
+      operationId: getCoverage
+      responses:
+        "200":
+          description: Coverage metadata; date values are null until observed sources are loaded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  [
+                    observed_data_available,
+                    coverage_start,
+                    coverage_end,
+                    effective_date,
+                    message,
+                  ]
+                properties:
+                  observed_data_available: { const: false }
+                  coverage_start: { type: [string, "null"], format: date }
+                  coverage_end: { type: [string, "null"], format: date }
+                  effective_date: { type: [string, "null"], format: date }
+                  message: { type: string }
+  /api/v1/data-quality:
+    get:
+      operationId: getDataQuality
+      responses:
+        "200":
+          description: Reports that observed-data quality checks have not run.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  [
+                    status,
+                    observed_record_count,
+                    synthetic_fixture_record_count,
+                    message,
+                  ]
+                properties:
+                  status: { const: not_applicable }
+                  observed_record_count: { const: 0 }
+                  synthetic_fixture_record_count: { type: integer, minimum: 0 }
+                  message: { type: string }
+  /api/v1/overview:
+    get:
+      operationId: getOverview
+      responses:
+        "200":
+          description: Totals computed from the synthetic fixture, not research estimates.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  [
+                    evidence_quality,
+                    station_count,
+                    illustrative_trip_count,
+                    connected_station_share,
+                    metric_definition,
+                    warnings,
+                  ]
+                properties:
+                  evidence_quality: { const: synthetic_demo }
+                  station_count: { type: integer, minimum: 0 }
+                  illustrative_trip_count: { type: integer, minimum: 0 }
+                  connected_station_share:
+                    { type: number, minimum: 0, maximum: 1 }
+                  metric_definition: { type: string }
+                  warnings: { type: array, items: { type: string } }
+  /api/v1/filters:
+    get:
+      operationId: getAvailableFilters
+      responses:
+        "200":
+          description: Filters supported by the current demonstration fixture.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activity_threshold:
+                    type: object
+                    properties:
+                      minimum: { type: integer }
+                      maximum: { type: integer }
+                      unit: { type: string }
+                  infrastructure_classes:
+                    type: array
+                    items: { type: string, enum: [protected, painted, shared] }
+                  time_filters_available: { const: false }
+  /api/v1/atlas:
+    get:
+      operationId: getAtlas
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive search of synthetic station names or IDs.
+          schema: { type: string, maxLength: 100 }
+        - name: min_trips
+          in: query
+          description: Minimum illustrative trip count; not observed usage.
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: Synthetic stations and schematic links after filtering.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Atlas" }
+        "400":
+          description: Invalid query parameter.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "405":
+          description: GET required.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, service, mode]
+      properties:
+        status: { const: ok }
+        service: { const: veloatlas-api }
+        mode: { const: synthetic_demo }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    Metadata:
+      type: object
+      required:
+        [
+          dataset_snapshot,
+          analysis_version,
+          effective_date,
+          coverage_start,
+          coverage_end,
+          sample_size,
+          metric_definition,
+          evidence_quality,
+          warnings,
+        ]
+      properties:
+        dataset_snapshot: { type: string }
+        analysis_version: { type: string }
+        effective_date: { type: [string, "null"], format: date }
+        coverage_start: { type: [string, "null"], format: date }
+        coverage_end: { type: [string, "null"], format: date }
+        sample_size: { type: integer, minimum: 0 }
+        metric_definition: { type: string }
+        evidence_quality: { const: synthetic_demo }
+        warnings: { type: array, items: { type: string } }
+    Atlas:
+      type: object
+      required: [label, description, metadata, stations, segments]
+      properties:
+        label: { type: string }
+        description: { type: string }
+        metadata: { $ref: "#/components/schemas/Metadata" }
+        stations:
+          type: array
+          items:
+            type: object
+            required: [id, name, x, y, trips, protected_km, connected]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              x:
+                {
+                  type: number,
+                  description: Schematic canvas coordinate,
+                  not longitude.,
+                }
+              y:
+                {
+                  type: number,
+                  description: Schematic canvas coordinate,
+                  not latitude.,
+                }
+              trips:
+                {
+                  type: integer,
+                  minimum: 0,
+                  description: Illustrative count only.,
+                }
+              protected_km:
+                {
+                  type: number,
+                  minimum: 0,
+                  description: Illustrative value only.,
+                }
+              connected:
+                { type: boolean, description: Fixture graph label, not safety. }
+        segments:
+          type: array
+          items:
+            type: object
+            required: [a, b, class]
+            properties:
+              a: { type: string }
+              b: { type: string }
+              class: { type: string, enum: [protected, painted, shared] }
