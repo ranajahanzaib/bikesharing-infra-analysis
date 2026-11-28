@@ -1,0 +1,21 @@
+services:
+  database:
+    image: kartoza/postgis:18-3.7@sha256:5dc2a3879045cbf833427200fb880bdbfa59fecd68861f76f2b45ff4f9beeb24
+    environment:
+      POSTGRES_DBNAME: ${POSTGRES_DB:-veloatlas}
+      POSTGRES_USER: ${POSTGRES_USER:-veloatlas}
+      POSTGRES_PASS: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - veloatlas-postgres:/var/lib/postgresql
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DBNAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  veloatlas-postgres:
