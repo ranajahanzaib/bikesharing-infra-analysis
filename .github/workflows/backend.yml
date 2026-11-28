@@ -1,4 +1,4 @@
-name: Checks
+name: Backend and data checks
 
 on:
   push:
@@ -34,20 +34,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10.6.3
-          run_install: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
-      - run: go run ./cmd/migrate
-      - run: go run ./cmd/migrate
+      - name: Apply migrations twice
+        run: |
+          go run ./cmd/migrate
+          go run ./cmd/migrate
       - run: go test ./...
       - run: uv sync --locked
       - run: uv run --locked python -m unittest discover -s pipelines/acquisition -p 'test_*.py'
@@ -58,10 +52,4 @@ jobs:
       - run: test -z "$(gofmt -l services/api/*.go cmd/migrate/*.go database/migrations/*.go)"
       - run: cargo fmt --all --check --manifest-path engines/trip-processor/Cargo.toml
       - run: cargo fmt --all --check --manifest-path engines/network-analyzer/Cargo.toml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @veloatlas/web lint
-      - run: pnpm --filter @veloatlas/web typecheck
-      - run: pnpm --filter @veloatlas/web build
-      - run: pnpm --filter @veloatlas/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @veloatlas/web test:e2e
       - run: go build ./...
