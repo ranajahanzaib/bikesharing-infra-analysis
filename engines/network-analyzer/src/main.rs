@@ -90,7 +90,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::{analyze, Input};
+    use super::{Input, analyze};
 
     #[test]
     fn computes_components_and_keeps_isolates() {
