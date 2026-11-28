@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>VeloAtlas</title>
+  <rect width="64" height="64" rx="15" fill="#c0ed82" />
+  <path d="M13 46 29 15h9L23 46h-10Zm21 0 16-31h-9L25 46h9Z" fill="#172319" />
+</svg>
