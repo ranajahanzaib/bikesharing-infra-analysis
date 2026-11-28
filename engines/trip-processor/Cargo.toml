@@ -1,0 +1,8 @@
+[package]
+name = "veloatlas-trip-processor"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+polars = "0.55.2"
+serde_json = "1.0.154"
